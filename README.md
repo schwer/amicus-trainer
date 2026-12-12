@@ -1,6 +1,6 @@
 # amicus-trainer
 
-An iPhone training app for the Butterfly **Amicus Prime** robot. It drives the robot over Bluetooth,
+An iPhone and iPad training app for the Butterfly **Amicus Prime** robot. It drives the robot over Bluetooth,
 runs timed sets with rests, and calls out every ball out loud ("Backhand", "Backspin, forehand"), so you can
 train without looking at the screen. The robot's firmware is not modified.
 

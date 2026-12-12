@@ -33,6 +33,11 @@ targets:
           - UIInterfaceOrientationPortrait
           - UIInterfaceOrientationLandscapeLeft
           - UIInterfaceOrientationLandscapeRight
+        UISupportedInterfaceOrientations~ipad:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationPortraitUpsideDown
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
         NSBluetoothAlwaysUsageDescription: Amicus Trainer uses Bluetooth to control your Amicus Prime robot.
         UIBackgroundModes:
           - bluetooth-central
@@ -42,7 +47,7 @@ targets:
         # Must match the bundle ID registered for the app in App Store Connect.
         PRODUCT_BUNDLE_IDENTIFIER: com.schwer.amicustrainer
         PRODUCT_NAME: AmicusTrainer
-        TARGETED_DEVICE_FAMILY: "1"
+        TARGETED_DEVICE_FAMILY: "1,2"
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         CODE_SIGN_STYLE: Automatic
         ENABLE_USER_SCRIPT_SANDBOXING: YES
