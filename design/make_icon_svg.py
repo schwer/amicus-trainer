@@ -1,30 +1,71 @@
 import sys
 S=1024
+import math
 def player(pose):
-    # figure in a 400x400 box, facing right, feet at y=395
-    if pose=='hit':   # forehand: racket coming through, body rotated
-        return dict(head=(185,62), neck=(178,112), hip=(140,232),
-            legs=[[(140,232),(95,305),(60,392)],[(140,232),(200,300),(235,392)]],
-            free=[(185,130),(240,175),(270,168)],
-            arm=[(165,132),(105,190),(52,215)], paddle=(22,232), handle_dir=(-1,0.7))
-    else:             # ready stance, knees bent, racket forward
-        return dict(head=(170,78), neck=(165,125), hip=(140,240),
-            legs=[[(140,240),(100,310),(80,392)],[(140,240),(195,315),(215,392)]],
-            free=[(168,140),(215,190),(245,205)],
-            arm=[(160,140),(205,200),(255,190)], paddle=(282,172), handle_dir=(-1,0.5))
-def figure_svg(p, color, paddle_fill, paddle_rubber, width_scale=1):
-    pts=lambda l:' '.join(f'{x},{y}' for x,y in l)
-    o=[]
-    for leg in p['legs']:
-        o.append(f'<polyline points="{pts(leg)}" fill="none" stroke="{color}" stroke-width="{44*width_scale}" stroke-linecap="round" stroke-linejoin="round"/>')
-    o.append(f'<polyline points="{pts([p["neck"],p["hip"]])}" fill="none" stroke="{color}" stroke-width="{78*width_scale}" stroke-linecap="round"/>')
-    o.append(f'<polyline points="{pts(p["free"])}" fill="none" stroke="{color}" stroke-width="{30*width_scale}" stroke-linecap="round" stroke-linejoin="round"/>')
-    o.append(f'<polyline points="{pts(p["arm"])}" fill="none" stroke="{color}" stroke-width="{30*width_scale}" stroke-linecap="round" stroke-linejoin="round"/>')
-    hx,hy=p['arm'][-1]; px,py=p['paddle']
-    o.append(f'<line x1="{hx}" y1="{hy}" x2="{px}" y2="{py}" stroke="{paddle_fill}" stroke-width="16" stroke-linecap="round"/>')
-    o.append(f'<ellipse cx="{px}" cy="{py}" rx="36" ry="40" fill="{paddle_rubber}"/>')
-    hx,hy=p['head']
-    o.append(f'<circle cx="{hx}" cy="{hy}" r="40" fill="{color}"/>')
+    # Skeleton in a 400x400 box, facing right, feet on y=395 (about 228 px per metre).
+    if pose == 'hit':   # forehand backswing, weight on the back leg, racket low behind
+        return dict(head=(192, 58), lean=0.18,
+            shoulders=((150, 112), (196, 116)), waist=((140, 200), (184, 204)),
+            far_leg=[(146, 222), (100, 296), (72, 380)], near_leg=[(172, 222), (214, 292), (238, 380)],
+            far_arm=[(198, 118), (236, 150), (266, 140)],          # free arm reaching forward
+            near_arm=[(150, 118), (104, 168), (66, 200)], paddle=(40, 214), paddle_tilt=-35)
+    return dict(head=(178, 62), lean=0.12,                        # ready stance, knees bent
+        shoulders=((140, 110), (192, 114)), waist=((134, 202), (180, 206)),
+        far_leg=[(146, 224), (108, 300), (92, 382)], near_leg=[(168, 224), (208, 298), (198, 382)],
+        far_arm=[(146, 116), (146, 176), (184, 196)],
+        near_arm=[(190, 118), (214, 184), (254, 178)], paddle=(282, 166), paddle_tilt=20)
+
+def capsule(p1, r1, p2, r2, fill):
+    (x1, y1), (x2, y2) = p1, p2
+    dx, dy = x2 - x1, y2 - y1
+    d = math.hypot(dx, dy) or 1
+    nx, ny = -dy / d, dx / d
+    pts = [(x1 + nx * r1, y1 + ny * r1), (x2 + nx * r2, y2 + ny * r2),
+           (x2 - nx * r2, y2 - ny * r2), (x1 - nx * r1, y1 - ny * r1)]
+    poly = ' '.join(f'{x:.1f},{y:.1f}' for x, y in pts)
+    return (f'<polygon points="{poly}" fill="{fill}"/>'
+            f'<circle cx="{x1}" cy="{y1}" r="{r1}" fill="{fill}"/><circle cx="{x2}" cy="{y2}" r="{r2}" fill="{fill}"/>')
+
+def figure_svg(p, c):
+    """c: colours dict with skin, skin_far, shirt, shirt_far, shorts, shoe, hair, rubber, wood."""
+    o = []
+    def leg(pts, skin, shorts):
+        hip, knee, ankle = pts
+        o.append(capsule(hip, 23, knee, 15, shorts if False else skin))
+        o.append(capsule(hip, 24, ((hip[0] * 2 + knee[0]) / 3, (hip[1] * 2 + knee[1]) / 3), 21, shorts))
+        o.append(capsule(knee, 15, ankle, 9, skin))
+        o.append(f'<ellipse cx="{ankle[0] + 12}" cy="{ankle[1] + 8}" rx="22" ry="9" fill="{c["shoe"]}"/>')
+    def arm(pts, skin, sleeve):
+        sh, el, wr = pts
+        o.append(capsule(sh, 14, el, 10, skin))
+        o.append(capsule(sh, 15, ((sh[0] * 3 + el[0]) / 4, (sh[1] * 3 + el[1]) / 4), 13, sleeve))
+        o.append(capsule(el, 10, wr, 7, skin))
+        o.append(f'<circle cx="{wr[0]}" cy="{wr[1]}" r="8" fill="{skin}"/>')
+    # far side first (darker), then torso, then near side
+    leg(p['far_leg'], c['skin_far'], c['shorts'])
+    arm(p['far_arm'], c['skin_far'], c['shirt_far'])
+    (sb, sf), (wb, wf) = p['shoulders'], p['waist']
+    o.append(f'<path d="M{sb[0]},{sb[1]} Q{(sb[0]+sf[0])/2},{sb[1]-10} {sf[0]},{sf[1]} '
+             f'Q{sf[0]+8},{(sf[1]+wf[1])/2} {wf[0]},{wf[1]} L{wb[0]},{wb[1]} '
+             f'Q{wb[0]-10},{(sb[1]+wb[1])/2} {sb[0]},{sb[1]} Z" fill="{c["shirt"]}"/>')
+    # shorts: from waist to upper thighs
+    fh, nh = p['far_leg'][0], p['near_leg'][0]
+    o.append(f'<path d="M{wb[0]-2},{wb[1]-4} L{wf[0]+4},{wf[1]-4} L{nh[0]+22},{nh[1]+18} '
+             f'L{fh[0]-22},{fh[1]+18} Z" fill="{c["shorts"]}"/>')
+    leg(p['near_leg'], c['skin'], c['shorts'])
+    # neck and head
+    hx, hy = p['head']
+    nx = (sb[0] + sf[0]) / 2 + 6
+    o.append(capsule((nx, sb[1] - 4), 11, (hx - 4, hy + 18), 10, c['skin']))
+    o.append(f'<ellipse cx="{hx}" cy="{hy}" rx="23" ry="27" fill="{c["skin"]}"/>')
+    o.append(f'<path d="M{hx-24},{hy+2} Q{hx-24},{hy-30} {hx+4},{hy-28} Q{hx+22},{hy-26} {hx+20},{hy-12} '
+             f'Q{hx},{hy-16} {hx-10},{hy+6} Q{hx-16},{hy+16} {hx-24},{hy+2} Z" fill="{c["hair"]}"/>')
+    o.append(f'<circle cx="{hx-6}" cy="{hy+2}" r="5" fill="{c["skin_far"]}"/>')  # ear
+    # racket: handle from the hand, then the blade
+    wx, wy = p['near_arm'][-1]; px, py = p['paddle']
+    o.append(f'<line x1="{wx}" y1="{wy}" x2="{(wx+px)/2}" y2="{(wy+py)/2}" stroke="{c["wood"]}" stroke-width="9" stroke-linecap="round"/>')
+    o.append(f'<ellipse cx="{px}" cy="{py}" rx="22" ry="26" transform="rotate({p["paddle_tilt"]} {px} {py})" fill="{c["rubber"]}"/>')
+    arm(p['near_arm'], c['skin'], c.get('sleeve', c['shirt']))
     return '\n'.join(o)
 
 holo=player('hit'); solid=player('ready')
@@ -64,7 +105,7 @@ svg=f'''<svg xmlns="http://www.w3.org/2000/svg" width="{S}" height="{S}" viewBox
 
 <!-- hologram opponent (behind the robot) -->
 <g transform="translate(70,330) scale(1.3)" opacity="0.6" mask="url(#scanmask)" filter="url(#softglow)">
-  {figure_svg(holo,'#33f0ff','#c8feff','#7af6ff')}
+  {figure_svg(holo, dict(skin='#5ff4ff', skin_far='#2bb8cc', shirt='#33f0ff', shirt_far='#22a9c2', shorts='#1c8fa8', shoe='#bffcff', hair='#1c8fa8', rubber='#9ffcff', wood='#bffcff'))}
 </g>
 
 <!-- table: side view -->
@@ -93,7 +134,7 @@ svg=f'''<svg xmlns="http://www.w3.org/2000/svg" width="{S}" height="{S}" viewBox
 
 <!-- solid player on the near side, facing left -->
 <g transform="translate(1046,322) scale(-1.3,1.3)">
-  {figure_svg(solid,'url(#solid)','#8b5a2b','#d41c2e')}
+  {figure_svg(solid, dict(skin='#f1b58c', skin_far='#c98b66', shirt='url(#solid)', sleeve='#ff9a3c', shirt_far='#d9561c', shorts='#1d2350', shoe='#f4f6ff', hair='#2b1a12', rubber='#d41c2e', wood='#8b5a2b'))}
 </g>
 </svg>'''
 open(sys.argv[1],'w').write(svg)

@@ -34,14 +34,30 @@
 
 <!-- hologram opponent (behind the robot) -->
 <g transform="translate(70,330) scale(1.3)" opacity="0.6" mask="url(#scanmask)" filter="url(#softglow)">
-  <polyline points="140,232 95,305 60,392" fill="none" stroke="#33f0ff" stroke-width="44" stroke-linecap="round" stroke-linejoin="round"/>
-<polyline points="140,232 200,300 235,392" fill="none" stroke="#33f0ff" stroke-width="44" stroke-linecap="round" stroke-linejoin="round"/>
-<polyline points="178,112 140,232" fill="none" stroke="#33f0ff" stroke-width="78" stroke-linecap="round"/>
-<polyline points="185,130 240,175 270,168" fill="none" stroke="#33f0ff" stroke-width="30" stroke-linecap="round" stroke-linejoin="round"/>
-<polyline points="165,132 105,190 52,215" fill="none" stroke="#33f0ff" stroke-width="30" stroke-linecap="round" stroke-linejoin="round"/>
-<line x1="52" y1="215" x2="22" y2="232" stroke="#c8feff" stroke-width="16" stroke-linecap="round"/>
-<ellipse cx="22" cy="232" rx="36" ry="40" fill="#7af6ff"/>
-<circle cx="185" cy="62" r="40" fill="#33f0ff"/>
+  <polygon points="126.5,209.9 87.3,288.1 112.7,303.9 165.5,234.1" fill="#2bb8cc"/><circle cx="146" cy="222" r="23" fill="#2bb8cc"/><circle cx="100" cy="296" r="15" fill="#2bb8cc"/>
+<polygon points="125.6,209.3 112.8,235.6 148.5,257.8 166.4,234.7" fill="#1c8fa8"/><circle cx="146" cy="222" r="24" fill="#1c8fa8"/><circle cx="130.66666666666666" cy="246.66666666666666" r="21" fill="#1c8fa8"/>
+<polygon points="85.8,291.3 63.5,377.2 80.5,382.8 114.2,300.7" fill="#2bb8cc"/><circle cx="100" cy="296" r="15" fill="#2bb8cc"/><circle cx="72" cy="380" r="9" fill="#2bb8cc"/>
+<ellipse cx="84" cy="388" rx="22" ry="9" fill="#bffcff"/>
+<polygon points="189.0,128.7 229.6,157.6 242.4,142.4 207.0,107.3" fill="#2bb8cc"/><circle cx="198" cy="118" r="14" fill="#2bb8cc"/><circle cx="236" cy="150" r="10" fill="#2bb8cc"/>
+<polygon points="188.3,129.5 199.1,135.9 215.9,116.1 207.7,106.5" fill="#22a9c2"/><circle cx="198" cy="118" r="15" fill="#22a9c2"/><circle cx="207.5" cy="126.0" r="13" fill="#22a9c2"/>
+<polygon points="239.2,159.5 268.2,146.6 263.8,133.4 232.8,140.5" fill="#2bb8cc"/><circle cx="236" cy="150" r="10" fill="#2bb8cc"/><circle cx="266" cy="140" r="7" fill="#2bb8cc"/>
+<circle cx="266" cy="140" r="8" fill="#2bb8cc"/>
+<path d="M150,112 Q173.0,102 196,116 Q204,160.0 184,204 L140,200 Q130,156.0 150,112 Z" fill="#33f0ff"/>
+<path d="M138,196 L188,200 L194,240 L124,240 Z" fill="#1c8fa8"/>
+<polygon points="152.3,233.8 201.1,299.7 226.9,284.3 191.7,210.2" fill="#5ff4ff"/><circle cx="172" cy="222" r="23" fill="#5ff4ff"/><circle cx="214" cy="292" r="15" fill="#5ff4ff"/>
+<polygon points="151.4,234.3 168.0,256.1 204.0,234.5 192.6,209.7" fill="#1c8fa8"/><circle cx="172" cy="222" r="24" fill="#1c8fa8"/><circle cx="186.0" cy="245.33333333333334" r="21" fill="#1c8fa8"/>
+<polygon points="199.5,295.9 229.3,382.4 246.7,377.6 228.5,288.1" fill="#5ff4ff"/><circle cx="214" cy="292" r="15" fill="#5ff4ff"/><circle cx="238" cy="380" r="9" fill="#5ff4ff"/>
+<ellipse cx="250" cy="388" rx="22" ry="9" fill="#bffcff"/>
+<polygon points="189.6,111.0 197.6,78.7 178.4,73.3 168.4,105.0" fill="#5ff4ff"/><circle cx="179.0" cy="108" r="11" fill="#5ff4ff"/><circle cx="188" cy="76" r="10" fill="#5ff4ff"/>
+<ellipse cx="192" cy="58" rx="23" ry="27" fill="#5ff4ff"/>
+<path d="M168,60 Q168,28 196,30 Q214,32 212,46 Q192,42 182,64 Q176,74 168,60 Z" fill="#1c8fa8"/>
+<circle cx="186" cy="60" r="5" fill="#2bb8cc"/>
+<line x1="66" y1="200" x2="53.0" y2="207.0" stroke="#bffcff" stroke-width="9" stroke-linecap="round"/>
+<ellipse cx="40" cy="214" rx="22" ry="26" transform="rotate(-35 40 214)" fill="#9ffcff"/>
+<polygon points="139.7,108.5 96.6,161.2 111.4,174.8 160.3,127.5" fill="#5ff4ff"/><circle cx="150" cy="118" r="14" fill="#5ff4ff"/><circle cx="104" cy="168" r="10" fill="#5ff4ff"/>
+<polygon points="139.0,107.8 128.9,121.7 148.1,139.3 161.0,128.2" fill="#33f0ff"/><circle cx="150" cy="118" r="15" fill="#33f0ff"/><circle cx="138.5" cy="130.5" r="13" fill="#33f0ff"/>
+<polygon points="97.6,160.4 61.5,194.6 70.5,205.4 110.4,175.6" fill="#5ff4ff"/><circle cx="104" cy="168" r="10" fill="#5ff4ff"/><circle cx="66" cy="200" r="7" fill="#5ff4ff"/>
+<circle cx="66" cy="200" r="8" fill="#5ff4ff"/>
 </g>
 
 <!-- table: side view -->
@@ -70,13 +86,29 @@
 
 <!-- solid player on the near side, facing left -->
 <g transform="translate(1046,322) scale(-1.3,1.3)">
-  <polyline points="140,240 100,310 80,392" fill="none" stroke="url(#solid)" stroke-width="44" stroke-linecap="round" stroke-linejoin="round"/>
-<polyline points="140,240 195,315 215,392" fill="none" stroke="url(#solid)" stroke-width="44" stroke-linecap="round" stroke-linejoin="round"/>
-<polyline points="165,125 140,240" fill="none" stroke="url(#solid)" stroke-width="78" stroke-linecap="round"/>
-<polyline points="168,140 215,190 245,205" fill="none" stroke="url(#solid)" stroke-width="30" stroke-linecap="round" stroke-linejoin="round"/>
-<polyline points="160,140 205,200 255,190" fill="none" stroke="url(#solid)" stroke-width="30" stroke-linecap="round" stroke-linejoin="round"/>
-<line x1="255" y1="190" x2="282" y2="172" stroke="#8b5a2b" stroke-width="16" stroke-linecap="round"/>
-<ellipse cx="282" cy="172" rx="36" ry="40" fill="#d41c2e"/>
-<circle cx="170" cy="78" r="40" fill="url(#solid)"/>
+  <polygon points="125.4,213.7 94.6,293.3 121.4,306.7 166.6,234.3" fill="#c98b66"/><circle cx="146" cy="224" r="23" fill="#c98b66"/><circle cx="108" cy="300" r="15" fill="#c98b66"/>
+<polygon points="124.5,213.3 114.6,239.9 152.1,258.7 167.5,234.7" fill="#1d2350"/><circle cx="146" cy="224" r="24" fill="#1d2350"/><circle cx="133.33333333333334" cy="249.33333333333334" r="21" fill="#1d2350"/>
+<polygon points="93.3,297.1 83.2,380.3 100.8,383.7 122.7,302.9" fill="#c98b66"/><circle cx="108" cy="300" r="15" fill="#c98b66"/><circle cx="92" cy="382" r="9" fill="#c98b66"/>
+<ellipse cx="104" cy="390" rx="22" ry="9" fill="#f4f6ff"/>
+<polygon points="132.0,116.0 136.0,176.0 156.0,176.0 160.0,116.0" fill="#c98b66"/><circle cx="146" cy="116" r="14" fill="#c98b66"/><circle cx="146" cy="176" r="10" fill="#c98b66"/>
+<polygon points="131.0,116.0 133.0,131.0 159.0,131.0 161.0,116.0" fill="#d9561c"/><circle cx="146" cy="116" r="15" fill="#d9561c"/><circle cx="146.0" cy="131.0" r="13" fill="#d9561c"/>
+<polygon points="141.3,184.8 180.7,202.2 187.3,189.8 150.7,167.2" fill="#c98b66"/><circle cx="146" cy="176" r="10" fill="#c98b66"/><circle cx="184" cy="196" r="7" fill="#c98b66"/>
+<circle cx="184" cy="196" r="8" fill="#c98b66"/>
+<path d="M140,110 Q166.0,100 192,114 Q200,160.0 180,206 L134,202 Q124,156.0 140,110 Z" fill="url(#solid)"/>
+<path d="M132,198 L184,202 L190,242 L124,242 Z" fill="#1d2350"/>
+<polygon points="147.8,234.9 194.8,305.1 221.2,290.9 188.2,213.1" fill="#f1b58c"/><circle cx="168" cy="224" r="23" fill="#f1b58c"/><circle cx="208" cy="298" r="15" fill="#f1b58c"/>
+<polygon points="146.9,235.4 162.9,258.7 199.8,238.7 189.1,212.6" fill="#1d2350"/><circle cx="168" cy="224" r="24" fill="#1d2350"/><circle cx="181.33333333333334" cy="248.66666666666666" r="21" fill="#1d2350"/>
+<polygon points="193.1,296.2 189.1,380.9 206.9,383.1 222.9,299.8" fill="#f1b58c"/><circle cx="208" cy="298" r="15" fill="#f1b58c"/><circle cx="198" cy="382" r="9" fill="#f1b58c"/>
+<ellipse cx="210" cy="390" rx="22" ry="9" fill="#f4f6ff"/>
+<polygon points="183.0,106.8 184.0,80.8 164.0,79.2 161.0,105.2" fill="#f1b58c"/><circle cx="172.0" cy="106" r="11" fill="#f1b58c"/><circle cx="174" cy="80" r="10" fill="#f1b58c"/>
+<ellipse cx="178" cy="62" rx="23" ry="27" fill="#f1b58c"/>
+<path d="M154,64 Q154,32 182,34 Q200,36 198,50 Q178,46 168,68 Q162,78 154,64 Z" fill="#2b1a12"/>
+<circle cx="172" cy="64" r="5" fill="#c98b66"/>
+<line x1="254" y1="178" x2="268.0" y2="172.0" stroke="#8b5a2b" stroke-width="9" stroke-linecap="round"/>
+<ellipse cx="282" cy="166" rx="22" ry="26" transform="rotate(20 282 166)" fill="#d41c2e"/>
+<polygon points="176.8,122.8 204.6,187.4 223.4,180.6 203.2,113.2" fill="#f1b58c"/><circle cx="190" cy="118" r="14" fill="#f1b58c"/><circle cx="214" cy="184" r="10" fill="#f1b58c"/>
+<polygon points="175.9,123.1 183.8,138.9 208.2,130.1 204.1,112.9" fill="#ff9a3c"/><circle cx="190" cy="118" r="15" fill="#ff9a3c"/><circle cx="196.0" cy="134.5" r="13" fill="#ff9a3c"/>
+<polygon points="215.5,193.9 255.0,184.9 253.0,171.1 212.5,174.1" fill="#f1b58c"/><circle cx="214" cy="184" r="10" fill="#f1b58c"/><circle cx="254" cy="178" r="7" fill="#f1b58c"/>
+<circle cx="254" cy="178" r="8" fill="#f1b58c"/>
 </g>
 </svg>
