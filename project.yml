@@ -31,6 +31,8 @@ targets:
         UILaunchScreen: {}
         UISupportedInterfaceOrientations:
           - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
         NSBluetoothAlwaysUsageDescription: Amicus Trainer uses Bluetooth to control your Amicus Prime robot.
         UIBackgroundModes:
           - bluetooth-central

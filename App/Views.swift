@@ -255,9 +255,54 @@ struct StartButton: View {
 
 struct LivePanel: View {
     @EnvironmentObject private var runner: SessionRunner
+    @AppStorage(SettingsKey.showOpponent) private var showOpponent = true
     let plan: SessionPlan
 
+    private var isWorking: Bool {
+        if case .work = runner.phase { return true }
+        return false
+    }
+
     var body: some View {
+        if showOpponent && isWorking {
+            opponentLayout
+        } else {
+            timerLayout
+        }
+    }
+
+    /// During a set: the animated opponent fills the screen, with a small header and stop button.
+    private var opponentLayout: some View {
+        ZStack {
+            OpponentView(cues: runner.cues)
+                .ignoresSafeArea()
+            VStack {
+                HStack(alignment: .firstTextBaseline) {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(title).font(.headline)
+                        if let subtitle { Text(subtitle).font(.subheadline).opacity(0.8) }
+                    }
+                    Spacer()
+                    Text(timeText)
+                        .font(.system(size: 44, weight: .bold, design: .rounded))
+                        .monospacedDigit()
+                }
+                .foregroundStyle(.white)
+                Spacer()
+                HStack {
+                    Spacer()
+                    Button(role: .destructive) { runner.stop() } label: {
+                        Text("Stop").font(.headline).padding(.horizontal, 12)
+                    }
+                    .buttonStyle(.borderedProminent)
+                    .tint(.red)
+                }
+            }
+            .padding()
+        }
+    }
+
+    private var timerLayout: some View {
         VStack(spacing: 24) {
             Spacer()
             Text(title).font(.title2.bold()).multilineTextAlignment(.center)
@@ -335,7 +380,9 @@ struct LivePanel: View {
 struct SettingsView: View {
     @EnvironmentObject private var robot: RobotConnection
     @Environment(\.dismiss) private var dismiss
-    @AppStorage(SettingsKey.mirror) private var mirror = false
+    @AppStorage(SettingsKey.leftHanded) private var leftHanded = false
+    @AppStorage(SettingsKey.robotReversed) private var robotReversed = false
+    @AppStorage(SettingsKey.showOpponent) private var showOpponent = true
     @AppStorage(SettingsKey.callouts) private var callouts = true
     @AppStorage(SettingsKey.calloutNextBall) private var calloutNextBall = true
 
@@ -343,9 +390,15 @@ struct SettingsView: View {
         NavigationStack {
             Form {
                 Section {
-                    Toggle("Mirror (flip left/right)", isOn: $mirror)
+                    Toggle("I play left-handed", isOn: $leftHanded)
+                    Toggle("Robot sends balls to the wrong side", isOn: $robotReversed)
                 } footer: {
-                    Text("Turn on if you play left-handed, or if forehand and backhand balls come out on the wrong side.")
+                    Text("Left-handed flips every drill. Use the second switch only if \"Forehand\" balls from the robot land on your backhand side; it fixes the robot without changing the animation.")
+                }
+                Section {
+                    Toggle("Show animated opponent", isOn: $showOpponent)
+                } footer: {
+                    Text("During sets, the screen shows an opponent whose swing matches each ball: low-to-high for topspin, high-to-low for backspin, aimed where the ball will land. Mount the phone behind and above the robot, facing you.")
                 }
                 Section {
                     Toggle("Call out every ball", isOn: $callouts)

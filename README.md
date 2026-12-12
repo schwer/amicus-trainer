@@ -55,8 +55,12 @@ open AmicusTrainer.xcodeproj
 1. Close the official Amicus app (only one phone can be connected) and don't pair the robot in iPhone Settings.
 2. Open Amicus Trainer → **Connect** → pick the robot.
 3. Run **Robot check (2 min)**. It alternates forehand and backhand balls.
-4. If the balls labelled "Forehand" land on your backhand side, turn on **Settings → Mirror**.
-5. Note which shots are too fast, too slow, too high or too low; the ball values live in
+4. If the balls labelled "Forehand" land on your backhand side, turn on
+   **Settings → Robot sends balls to the wrong side**. (Left-handed players: turn on **I play left-handed**.)
+5. Mount the phone behind and above the robot, facing you. During each set it shows an animated opponent:
+   the swing goes low-to-high for topspin and high-to-low for backspin, and the ball flies to where the robot's
+   ball will land. The swing is timed from the robot's launch reports, so it gets more accurate after a few balls.
+6. Note which shots are too fast, too slow, too high or too low; the ball values live in
    `AmicusKit/Sources/AmicusKit/Library.swift`.
 
 ## Safety

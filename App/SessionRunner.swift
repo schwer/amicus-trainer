@@ -4,8 +4,13 @@ import Foundation
 import UIKit
 
 enum SettingsKey {
-    /// Flip left/right for every ball (left-handed player, or if placements come out swapped).
-    static let mirror = "mirror"
+    /// The player is left-handed: flip every drill (robot and opponent animation).
+    static let leftHanded = "leftHanded"
+    /// The robot's placement sign is the opposite of the library's convention:
+    /// flips only what is sent to the robot, not the animation.
+    static let robotReversed = "robotReversed"
+    /// Show the animated opponent during sets.
+    static let showOpponent = "showOpponent"
     /// Speak a callout for every ball.
     static let callouts = "callouts"
     /// Announce the next ball right after the current one launches (gives time to move),
@@ -13,7 +18,10 @@ enum SettingsKey {
     static let calloutNextBall = "calloutNextBall"
 
     static func registerDefaults() {
-        UserDefaults.standard.register(defaults: [mirror: false, callouts: true, calloutNextBall: true])
+        UserDefaults.standard.register(defaults: [
+            leftHanded: false, robotReversed: false, showOpponent: true,
+            callouts: true, calloutNextBall: true,
+        ])
     }
 }
 
@@ -36,6 +44,8 @@ final class SessionRunner: ObservableObject {
     @Published private(set) var ballsThisSet = 0
     @Published private(set) var ballsTotal = 0
     @Published private(set) var isRunning = false
+    /// Opponent strokes to draw: the current one and the next one being prepared.
+    @Published private(set) var cues: [OpponentCue] = []
 
     let robot: RobotConnection
     private let coach = Coach()
@@ -43,6 +53,10 @@ final class SessionRunner: ObservableObject {
     private var activeDrill: Drill?
     private var faultMessage: String?
     private var cancellables = Set<AnyCancellable>()
+    private var predictor = LaunchPredictor(ballsPerMinute: 40)
+    private var playerMirror = false
+    private var cueCounter = 0
+    private static let startDelayKey = "launchStartDelay"
 
     init(robot: RobotConnection) {
         self.robot = robot
@@ -86,6 +100,7 @@ final class SessionRunner: ObservableObject {
     }
 
     private func finish() {
+        endCues()
         task = nil
         isRunning = false
         activeDrill = nil
@@ -96,7 +111,8 @@ final class SessionRunner: ObservableObject {
 
     private func run(_ plan: SessionPlan) async {
         let defaults = UserDefaults.standard
-        let mirror = defaults.bool(forKey: SettingsKey.mirror)
+        playerMirror = defaults.bool(forKey: SettingsKey.leftHanded)
+        let robotMirror = playerMirror != defaults.bool(forKey: SettingsKey.robotReversed)
         let steps = plan.steps
         do {
             coach.say("\(plan.name).")
@@ -116,11 +132,13 @@ final class SessionRunner: ObservableObject {
                     if let first = drill.shots.first, defaults.bool(forKey: SettingsKey.callouts) {
                         coach.callout(first.callout)
                     }
-                    try await robot.play(balls: drill.balls(mirrored: mirror), ballsPerMinute: drill.ballsPerMinute)
+                    try await robot.play(balls: drill.balls(mirrored: robotMirror), ballsPerMinute: drill.ballsPerMinute)
+                    beginCues(for: drill)
                     try await countdown(seconds) {
                         self.phase = .work(blockIndex: blockIndex, set: set, of: of, secondsLeft: $0)
                     }
                     activeDrill = nil
+                    endCues()
                     await robot.stopRobot()
 
                 case let .rest(seconds, nextBlockIndex):
@@ -178,6 +196,7 @@ final class SessionRunner: ObservableObject {
 
     private func onBall(_ event: BallEvent) {
         guard event.isLaunch, let drill = activeDrill else { return }
+        updateCues(launchOf: event.ballNumber, in: drill)
         ballsThisSet += 1
         ballsTotal += 1
         lastShot = drill.shot(number: event.ballNumber)
@@ -187,6 +206,58 @@ final class SessionRunner: ObservableObject {
         guard defaults.bool(forKey: SettingsKey.callouts), drill.shots.count > 1 else { return }
         let spoken = defaults.bool(forKey: SettingsKey.calloutNextBall) ? nextShot : lastShot
         if let spoken { coach.callout(spoken.callout) }
+    }
+
+    // MARK: Opponent animation
+
+    private func now() -> Double { Date().timeIntervalSinceReferenceDate }
+
+    private func playerBall(_ shot: Shot) -> Ball {
+        playerMirror ? shot.ball.mirrored : shot.ball
+    }
+
+    private func makeCue(ballNumber: Int, shot: Shot, contact: Double) -> OpponentCue {
+        cueCounter += 1
+        return OpponentCue(id: cueCounter, ballNumber: ballNumber,
+                           stroke: OpponentStroke(ball: playerBall(shot)), contactTime: contact)
+    }
+
+    /// Called right after the robot was told to start: prepare the first stroke.
+    private func beginCues(for drill: Drill) {
+        let saved = UserDefaults.standard.double(forKey: Self.startDelayKey)
+        predictor = LaunchPredictor(ballsPerMinute: drill.ballsPerMinute, startDelay: saved > 0 ? saved : 1.2)
+        predictor.didStart(at: now())
+        cues = []
+        if let first = drill.shots.first, let contact = predictor.nextLaunch {
+            cues = [makeCue(ballNumber: 1, shot: first, contact: contact)]
+        }
+    }
+
+    private func endCues() {
+        cues = []
+        UserDefaults.standard.set(predictor.startDelay, forKey: Self.startDelayKey)
+    }
+
+    /// The robot launched `ballNumber`: line that stroke up with reality and prepare the next one.
+    private func updateCues(launchOf ballNumber: Int, in drill: Drill) {
+        let t = now()
+        predictor.didLaunch(at: t)
+        var updated = cues.filter { t - $0.contactTime < $0.stroke.animationEnd }
+
+        if let i = updated.firstIndex(where: { $0.ballNumber == ballNumber && abs($0.contactTime - t) < 1.0 }) {
+            updated[i].contactTime = t
+        } else if let shot = drill.shot(number: ballNumber) {
+            // Prediction was missing or wrong: show this ball's flight right away.
+            updated.removeAll { $0.contactTime > t }
+            updated.append(makeCue(ballNumber: ballNumber, shot: shot, contact: t))
+        }
+
+        if let next = drill.shot(after: ballNumber), let contact = predictor.nextLaunch {
+            let nextNumber = ballNumber % drill.shots.count + 1
+            updated.removeAll { $0.contactTime > t + 0.05 }
+            updated.append(makeCue(ballNumber: nextNumber, shot: next, contact: contact))
+        }
+        cues = updated
     }
 
     private func onFault(_ fault: RobotFault) {
